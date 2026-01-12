@@ -1,0 +1,67 @@
+Exercice Docker: 
+Création d’un fichier docker-compose pour gérer un site Wordpress : A partir des images 
+nginx, mariadb, php, installez la dernière version de Wordpress: 
+ 
+On commence d’abord par l’installation de docker: 
+ 
+formation@formation-virtual-machine:~$ docker -v 
+Docker version 29.1.4, build 0e6fee6 
+ 
+formation@formation-virtual-machine:~$ sudo usermod -aG docker $USER 
+newgrp docker 
+ 
+formation@formation-virtual-machine:~$ docker ps 
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES 
+ 
+Création d’un fichier docker-compose pour gérer un site Wordpress à partir d’une images 
+mariadb:   
+ 
+Création d’un fichier:  docker-compose.yml 
+ 
+services: 
+  db: 
+    # We use a mariadb image which supports both amd64 & arm64 architecture 
+    image: mariadb:10.6.4-focal 
+    # If you really want to use MySQL, uncomment the following line 
+    #image: mysql:8.0.27 
+    command: '--default-authentication-plugin=mysql_native_password' 
+    volumes: 
+      - db_data:/var/lib/mysql 
+    restart: always 
+    environment: 
+      - MYSQL_ROOT_PASSWORD=somewordpress 
+      - MYSQL_DATABASE=wordpress 
+      - MYSQL_USER=wordpress 
+      - MYSQL_PASSWORD=wordpress 
+    expose: 
+      - 3306 
+      - 33060 
+  wordpress: 
+    image: wordpress:latest 
+    ports: 
+      - 80:80 
+    restart: always 
+    environment: 
+      - WORDPRESS_DB_HOST=db 
+      - WORDPRESS_DB_USER=wordpress 
+      - WORDPRESS_DB_PASSWORD=wordpress 
+      - WORDPRESS_DB_NAME=wordpress 
+15 
+volumes: 
+db_data: 
+formation@formation-virtual-machine:~$ ls 
+Bureau  docker-compose.yml  Dossiers 
+formation@formation-virtual-machine:~$  docker ps 
+CONTAINER ID   IMAGE                  
+PORTS                                 
+COMMAND                  
+NAMES 
+2f7253533fa2   wordpress:latest       
+CREATED          
+STATUS          
+"docker-entrypoint.s…"   27 minutes ago   Up 27 
+minutes   0.0.0.0:80->80/tcp, [::]:80->80/tcp   formation-wordpress-1 
+b81395382a19   mariadb:10.6.4-focal   "docker-entrypoint.s…"   27 minutes ago   Up 27 
+minutes   3306/tcp, 33060/tcp                   
+formation-db-1
+http://localhost/wp-admin/install.php
